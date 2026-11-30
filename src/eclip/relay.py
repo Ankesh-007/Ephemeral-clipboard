@@ -11,11 +11,14 @@ from websockets.asyncio.server import Server, ServerConnection
 from . import protocol
 from .protocol import Error
 
+MAX_FAILED_PAKE_ATTEMPTS = 3
+
 
 @dataclass
 class Room:
     sender: ServerConnection
     receiver: ServerConnection | None = None
+    failed_attempts: int = 0
 
 
 async def _error(websocket: ServerConnection, code: Error) -> None:
@@ -156,6 +159,37 @@ class Relay:
             # Only the sender delivers the secret, so only the sender's payload ends the room.
             if websocket is room.sender and message.get("payloadType") == "payload":
                 await self._close_room(member_nameplate)
+            return
+
+        if action == "pake-failed":
+            member_nameplate = self.connections.get(websocket)
+            if member_nameplate is None:
+                await _error(websocket, Error.NOT_IN_ROOM)
+                return
+
+            room = self.rooms[member_nameplate]
+            # The guesser is the receiver, so only the sender's report can count guesses.
+            if websocket is not room.sender:
+                await _error(websocket, Error.NOT_IN_ROOM)
+                return
+            if room.receiver is None:
+                await _error(websocket, Error.NO_RECEIVER_YET)
+                return
+
+            room.failed_attempts += 1
+            if room.failed_attempts >= MAX_FAILED_PAKE_ATTEMPTS:
+                await self._close_room(member_nameplate, Error.TOO_MANY_ATTEMPTS)
+                return
+
+            notice = json.dumps(
+                {
+                    "type": "attempt-failed",
+                    "remaining": MAX_FAILED_PAKE_ATTEMPTS - room.failed_attempts,
+                    "version": protocol.VERSION,
+                }
+            )
+            await websocket.send(notice)
+            await room.receiver.send(notice)
             return
 
         await _error(websocket, Error.UNKNOWN_ACTION)
