@@ -22,7 +22,7 @@ First, check the [open issues](https://github.com/The-Pulse-Engine/Ephemeral-cli
 3. The steps to reproduce the problem.
 4. What you expected, and what happened.
 
-Do not paste real secrets or codes. Use test values. For a security problem, do not open an issue: follow [`SECURITY.md`](SECURITY.md).
+Do not paste real secrets or codes. Use test values.
 
 ## Set up the project
 
@@ -49,12 +49,17 @@ cd Ephemeral-clipboard
 **Without the GitHub CLI:**
 
 1. Open the [repository](https://github.com/The-Pulse-Engine/Ephemeral-clipboard) and click **Fork**.
-2. Clone your fork and add the main repository as `upstream`. Replace `<your-username>` with your GitHub username:
+2. Clone the main repository as `upstream`:
 
    ```sh
-   git clone https://github.com/<your-username>/Ephemeral-clipboard.git
+   git clone -o upstream https://github.com/The-Pulse-Engine/Ephemeral-clipboard.git
    cd Ephemeral-clipboard
-   git remote add upstream https://github.com/The-Pulse-Engine/Ephemeral-clipboard.git
+   ```
+
+3. Add your fork as `origin`. Replace `<your-username>` with your GitHub username:
+
+   ```sh
+   git remote add origin https://github.com/<your-username>/Ephemeral-clipboard.git
    ```
 
 Both ways give you two remotes. To see them, run `git remote -v`.
@@ -82,7 +87,7 @@ Your prompt now starts with `(.venv)`. Activate the environment again each time 
 If something goes wrong:
 
 - On Linux, if `python` is not found, use `python3`.
-- If PowerShell says that running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. Then activate again.
+- If PowerShell says that running scripts is disabled, run `Set-ExecutionPolicy -Scope Process RemoteSigned`. This lasts until you close the terminal. Then activate again.
 
 ### 3. Install and test
 
@@ -93,7 +98,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-All tests should pass. If a test fails before you change anything, ask on Discord.
+All tests must pass. If a test fails before you change anything, ask on Discord.
 
 ## Send a change
 
